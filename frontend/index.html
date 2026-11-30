@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>База вакансий и резюме — MVP</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/app-ui/styles.css" />
 </head>
 <body>
   <header class="topbar"><div class="container topbar-inner"><div class="brand"><span class="brand-badge">JB</span><span>База вакансий и резюме</span></div><div id="userPanel"></div></div></header>
@@ -17,6 +17,7 @@
       <form id="authForm">
         <div id="registerFields" class="hidden">
           <label>ФИО / Компания</label>
+          <input type="text" id="fullName" placeholder="Троицкий Е.Л." />
           <label>Роль</label>
           <div class="role-grid">
             <label class="role-option"><input type="radio" name="role" value="seeker" checked /><span>Соискатель</span></label>
@@ -24,7 +25,9 @@
           </div>
         </div>
         <label>Email</label>
+        <input type="email" id="email" required placeholder="user@example.ru" />
         <label>Пароль</label>
+        <input type="password" id="password" required minlength="8" placeholder="Минимум 8 символов" />
         <button type="submit" id="authSubmit" class="btn btn-primary full-width">Войти</button>
       </form>
     </section>
@@ -51,6 +54,6 @@
     </section>
   </main>
   <div id="modalBackdrop" class="modal-backdrop hidden"><div class="modal"><div class="modal-header"><h2 id="modalTitle">Запись</h2><button type="button" id="closeModalBtn" class="icon-btn">✕</button></div><form id="modalForm"></form></div></div>
-  <script src="app.js"></script>
+  <script src="/app-ui/app.js"></script>
 </body>
 </html>
