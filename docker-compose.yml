@@ -1,0 +1,11 @@
+﻿services:
+  api:
+    build: .
+    container_name: job-board-mvp
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - DB_PATH=/app/data/job_board.db
+      - JWT_SECRET=change-me-in-production

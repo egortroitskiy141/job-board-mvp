@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>База вакансий и резюме — MVP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar"><div class="container topbar-inner"><div class="brand"><span class="brand-badge">JB</span><span>База вакансий и резюме</span></div><div id="userPanel"></div></div></header>
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+    <section id="authSection" class="auth-card">
+      <p class="eyebrow">MVP ИТ-ПРОДУКТА</p>
+      <h1>База вакансий и резюме</h1>
+      <div class="tabs"><button type="button" id="tabLogin" class="tab active">Вход</button><button type="button" id="tabRegister" class="tab">Регистрация</button></div>
+      <form id="authForm">
+        <div id="registerFields" class="hidden">
+          <label>ФИО / Компания</label>
+          <label>Роль</label>
+          <div class="role-grid">
+            <label class="role-option"><input type="radio" name="role" value="seeker" checked /><span>Соискатель</span></label>
+            <label class="role-option"><input type="radio" name="role" value="employer" /><span>Работодатель</span></label>
+          </div>
+        </div>
+        <label>Email</label>
+        <label>Пароль</label>
+        <button type="submit" id="authSubmit" class="btn btn-primary full-width">Войти</button>
+      </form>
+    </section>
+    <section id="appSection" class="hidden">
+      <div class="hero-row"><div><p class="eyebrow" id="roleBadge">КАБИНЕТ</p><h1 id="welcomeTitle">Вакансии</h1></div><div id="primaryActions"></div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-label">Вакансий</span><strong class="stat-value" id="statVacancies">0</strong></div>
+        <div class="stat-card"><span class="stat-label">Резюме</span><strong class="stat-value" id="statResumes">0</strong></div>
+        <div class="stat-card"><span class="stat-label">Откликов</span><strong class="stat-value" id="statApps">0</strong></div>
+      </div>
+      <div class="nav-pills">
+        <button type="button" class="pill active" data-view="vacancies">Вакансии</button>
+        <button type="button" class="pill" data-view="resumes">Резюме</button>
+        <button type="button" class="pill" data-view="applications">Отклики</button>
+      </div>
+      <form id="filterForm" class="filter-bar">
+        <input type="text" id="filterQuery" placeholder="Поиск..." />
+        <input type="text" id="filterCity" placeholder="Город" />
+        <input type="text" id="filterCategory" placeholder="Категория" />
+        <button type="submit" class="btn btn-primary">Найти</button>
+        <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Сбросить</button>
+      </form>
+      <div id="contentList" class="cards-list"></div>
+    </section>
+  </main>
+  <div id="modalBackdrop" class="modal-backdrop hidden"><div class="modal"><div class="modal-header"><h2 id="modalTitle">Запись</h2><button type="button" id="closeModalBtn" class="icon-btn">✕</button></div><form id="modalForm"></form></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
