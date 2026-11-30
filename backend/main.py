@@ -77,7 +77,7 @@ def get_current_user(authorization: Optional[str] = Header(None)):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Требуется авторизация")
     try:
-        payload = jwt.decode(authorization.split(" ", 1), SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(authorization.split(" ", 1)[1], SECRET_KEY, algorithms=[ALGORITHM])
         user_id = int(payload["sub"])
     except Exception:
         raise HTTPException(status_code=401, detail="Недействительный токен")
@@ -117,20 +117,16 @@ def login(data: LoginRequest):
 @app.get("/vacancies")
 def list_vacancies(q: Optional[str] = Query(None), city: Optional[str] = Query(None), category: Optional[str] = Query(None)):
     conn = get_db()
-    sql = "SELECT v.*, u.full_name AS employer_name, u.email AS employer_email FROM vacancies v JOIN users u ON v.employer_id = u.id WHERE v.is_active = 1"
-    params = []
-    if q:
-        sql += " AND (LOWER(v.title) LIKE ? OR LOWER(v.description) LIKE ?)"
-        params.extend([f"%{q.lower()}%", f"%{q.lower()}%"])
-    if city:
-        sql += " AND LOWER(v.city) = ?"
-        params.append(city.lower())
-    if category:
-        sql += " AND LOWER(v.category) = ?"
-        params.append(category.lower())
-    rows = conn.execute(sql + " ORDER BY v.created_at DESC", params).fetchall()
+    rows = conn.execute("SELECT v.*, u.full_name AS employer_name, u.email AS employer_email FROM vacancies v JOIN users u ON v.employer_id = u.id WHERE v.is_active = 1 ORDER BY v.created_at DESC").fetchall()
     conn.close()
-    return [dict(r) for r in rows]
+    res = [dict(r) for r in rows]
+    if q:
+        res = [r for r in res if q.lower() in r["title"].lower() or q.lower() in r["description"].lower()]
+    if city:
+        res = [r for r in res if city.lower() in r["city"].lower()]
+    if category:
+        res = [r for r in res if category.lower() in r["category"].lower()]
+    return res
 
 @app.post("/vacancies", status_code=201)
 def create_vacancy(data: VacancyCreate, user=Depends(get_current_user)):
@@ -207,6 +203,17 @@ def my_applications(user=Depends(get_current_user)):
     conn.close()
     return [dict(r) for r in rows]
 
+@app.delete("/applications/{app_id}")
+def delete_application(app_id: int, user=Depends(get_current_user)):
+    conn = get_db()
+    row = conn.execute("SELECT * FROM applications WHERE id = ?", (app_id,)).fetchone()
+    if not row or row["seeker_id"] != user["id"]:
+        conn.close()
+        raise HTTPException(status_code=403, detail="Нет прав или отклик не найден")
+    conn.execute("DELETE FROM applications WHERE id = ?", (app_id,))
+    conn.commit()
+    conn.close()
+    return {"status": "deleted"}
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend"))
 if os.path.isdir(frontend_dir):
     app.mount("/app-ui", StaticFiles(directory=frontend_dir, html=True), name="frontend")

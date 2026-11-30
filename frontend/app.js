@@ -51,7 +51,7 @@ function renderList() {
     state.resumes.forEach((r) => { box.innerHTML += `<div class="item-card"><h3>${r.title}</h3><div class="meta">${r.seeker_name} · ${r.city}</div><p>Навыки: ${r.skills}</p><p>Опыт: ${r.experience}</p></div>`; });
   } else {
     if (!state.apps.length) { box.innerHTML = `<div class="item-card">Откликов пока нет</div>`; return; }
-    state.apps.forEach((a) => { box.innerHTML += `<div class="item-card"><h3>${a.vacancy_title}</h3><div class="meta">Резюме: ${a.resume_title} · Статус: ${a.status}</div></div>`; });
+    state.apps.forEach((a) => { box.innerHTML += `<div class="item-card"><h3>${a.vacancy_title}</h3><div class="meta">Резюме: ${a.resume_title} · Статус: ${a.status}</div>${state.user.role === "seeker" ? `<button class="btn btn-danger" style="margin-top:8px" onclick="cancelApp(${a.id})">Отменить отклик</button>` : ""}</div>`; });
   }
 }
 
@@ -82,3 +82,5 @@ function render() {
   loadData();
 }
 render();
+
+window.cancelApp = async (id) => { try { await api(/applications/, { method: 'DELETE' }); toast('Отклик отменён'); loadData(); } catch (err) { toast(err.message, true); } };
